@@ -8,6 +8,7 @@
 ### 补充发布 - 2026-11-20
 
 - 新增 `PLogin-1.21.10-v1.1.1.jar`，使用 `javac` 和 Tiny Remapper 生成 Fabric 发布包。
+- 补充 Minecraft 1.21.11、26.1.1 和 26.1.2 的 JAR，覆盖 1.21.10 到 26.3 之间的七个 Java 版正式版本。
 - 适配 Mojmap 和 intermediary 下的 transfer 重连，通过登录监听器的 Mixin accessor 读取连接。
 
 ### 变更

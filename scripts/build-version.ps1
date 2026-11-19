@@ -2,13 +2,13 @@
 #
 #   .\scripts\build-version.ps1 -McVersion 26.1
 #   .\scripts\build-version.ps1 -McVersion 26.3 -ModVersion 1.1.1
-#   .\scripts\build-version.ps1 -McVersion 1.21.10
+#   .\scripts\build-version.ps1 -McVersion 1.21.11
 #
 # 依赖目录默认 .mcserver-<McVersion>（用 scripts/fetch-deps.ps1 -McVersion <ver> -Dir .mcserver-<ver> 拉取），
 # 产物：build/PLogin-<McVersion>-v<ModVersion>.jar
 #
 # 各版本差异以「源码文本替换」的形式集中在本文件里，方便审阅与维护：
-#   - 26.1 / 26.2：源码不变，只改 fabric.mod.json 的版本号
+#   - 26.1 / 26.1.1 / 26.1.2 / 26.2：源码不变，只改 fabric.mod.json 的版本号
 #   - 26.3：authlib 10（MinecraftSessionService -> SessionService、yggdrasil.ProfileResult -> services.ProfileResult）
 #           以及 Entity#setInvulnerable -> setPermanentlyInvulnerable
 [CmdletBinding()]
@@ -22,15 +22,15 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
-if ($McVersion -eq '1.21.10') {
+if ($McVersion -in @('1.21.10', '1.21.11')) {
     $python = Get-Command python, python3 -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $python) { throw '构建 Minecraft 1.21.10 需要 Python 3' }
-    $buildArgs = @()
+    if (-not $python) { throw "构建 Minecraft $McVersion 需要 Python 3" }
+    $buildArgs = @('--mc-version', $McVersion)
     if ($PSBoundParameters.ContainsKey('ModVersion')) { $buildArgs += @('--mod-version', $ModVersion) }
     if ($DepsDir) { $buildArgs += @('--deps-dir', $DepsDir) }
     if ($KeepSources) { $buildArgs += '--keep-sources' }
-    & $python.Source -X utf8 (Join-Path $PSScriptRoot 'build-1.21.10.py') @buildArgs
-    if ($LASTEXITCODE -ne 0) { throw "Minecraft 1.21.10 构建失败（exit $LASTEXITCODE）" }
+    & $python.Source -X utf8 (Join-Path $PSScriptRoot 'build-1.21.py') @buildArgs
+    if ($LASTEXITCODE -ne 0) { throw "Minecraft $McVersion 构建失败（exit $LASTEXITCODE）" }
     return
 }
 
@@ -84,7 +84,7 @@ switch ($McVersion) {
         }
     }
     default {
-        # 26.1 / 26.2：源码无需改动
+        # 26.1 / 26.1.1 / 26.1.2 / 26.2：源码无需改动
     }
 }
 Write-Host "[2/5] 源码副本: $workSrc（版本补丁命中 $patchedFiles 个文件）"

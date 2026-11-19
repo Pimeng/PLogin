@@ -1,6 +1,6 @@
 # PLogin
 
-**Minecraft 1.21.10 / 26.1 / 26.2 / 26.3 · Fabric 服务端模组 · 正版与离线玩家共存 · 客户端零模组**
+**Minecraft Java 版 1.21.10–26.3 正式版 · Fabric 服务端模组 · 正版与离线玩家共存 · 客户端零模组**
 
 服务器继续开着 `online-mode=true`，正版玩家照旧通过验证直接进服，UUID、皮肤、披风全部来自 Mojang；
 用离线启动器的玩家也能进，但会在原版的 **Configuration（配置）阶段** 收到一个登录对话框：
@@ -48,10 +48,10 @@ PLogin 把两条路合成一条：同一条登录流程里先做正版验证，�
 
 | 项目 | 要求 |
 |---|---|
-| Minecraft | 1.21.10 / 26.1 / 26.2 / 26.3（每个版本一个 jar） |
+| Minecraft | 1.21.10 / 1.21.11 / 26.1 / 26.1.1 / 26.1.2 / 26.2 / 26.3（每个版本一个 jar） |
 | Fabric Loader | 0.19.5 或更高 |
 | Fabric API | 对应 Minecraft 版本的 Fabric API，放在 `mods/` |
-| Java | 21（1.21.10）/ 25（26.x） |
+| Java | 21（1.21.10 / 1.21.11）/ 25（26.x） |
 
 ### 2. 安装
 
@@ -291,7 +291,8 @@ PLogin 会改变服务器的安全边界，上线前请确认这几点：
 发布用的多版本 jar 用按版本构建脚本生成，产物命名为 `PLogin-<Minecraft 版本>-v<模组版本>.jar`：
 
 ```powershell
-.\scripts\build-version.ps1 -McVersion 26.1
+.\scripts\fetch-deps.ps1 -McVersion 26.1.2 -Dir .mcserver-26.1.2
+.\scripts\build-version.ps1 -McVersion 26.1.2
 .\scripts\build-version.ps1 -McVersion 26.3
 ```
 
@@ -300,20 +301,20 @@ PLogin 会改变服务器的安全边界，上线前请确认这几点：
 已经装好服务端、只想编译的话，直接用 `./build.sh` 或 `.\build.ps1`，
 用 `MC_SERVER` 指向服务端目录即可。细节见[技术文档 §4](docs/TECHNICAL.md#4-构建)。
 
-### 1.21.10
+### 1.21.10 / 1.21.11
 
 构建需要 JDK 21 或更新版本和 Python 3.8 或更新版本，使用 `javac` 和 Tiny Remapper，无 Gradle 依赖。
 
 ```bash
-python3 scripts/build-1.21.10.py
+python3 scripts/build-1.21.py --mc-version 1.21.11
 ```
 
 ```powershell
-.\scripts\build-version.ps1 -McVersion 1.21.10
+.\scripts\build-version.ps1 -McVersion 1.21.11
 ```
 
-首次运行会下载并校验服务端、映射和 Fabric 依赖，缓存到 `.mcserver-1.21.10/plogin-build/`。
-将产物 `build/PLogin-1.21.10-v1.1.1.jar` 和对应版本的 Fabric API 放入服务端 `mods/`。
+把命令中的版本替换为 `1.21.10` 即可构建该版本。首次运行会下载并校验服务端、映射和 Fabric 依赖，
+缓存到 `.mcserver-<Minecraft 版本>/plogin-build/`。将 `build/` 中对应版本的 JAR 和 Fabric API 放入服务端 `mods/`。
 
 ---
 
@@ -325,7 +326,7 @@ python3 scripts/build-1.21.10.py
 | [docs/文案.md](docs/文案.md) | 宣传文案、玩家提示、开服公告模板、命令说明 |
 | [scripts/fetch-deps.sh](scripts/fetch-deps.sh) / [.ps1](scripts/fetch-deps.ps1) | 一键拉取依赖并构建（默认 26.2） |
 | [scripts/build-version.ps1](scripts/build-version.ps1) | 按 Minecraft 版本构建发布 jar |
-| [scripts/build-1.21.10.py](scripts/build-1.21.10.py) | 1.21.10 的跨平台构建与 Mixin 映射 |
+| [scripts/build-1.21.py](scripts/build-1.21.py) | 1.21.10 和 1.21.11 的跨平台构建与 Mixin 映射 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、代码结构、提交规范 |
 | [SECURITY.md](SECURITY.md) | 安全问题反馈方式 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
