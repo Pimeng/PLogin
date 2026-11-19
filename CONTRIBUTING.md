@@ -10,16 +10,17 @@
 
 | 项目 | 要求 |
 |---|---|
-| JDK | 25（Minecraft 26.2 的最低要求） |
-| Minecraft | 26.2 服务端 jar（Mojang 官方名，非 intermediary） |
+| JDK | 21（1.21.10）/ 25（26.x） |
+| Minecraft | 对应目标版本的服务端 jar |
 | Fabric Loader | 0.19.5 或更高 |
-| Fabric API | 对应 26.2 的版本 |
+| Fabric API | 对应目标版本 |
 
-本项目**不使用 Gradle / Loom**，直接 `javac` 编译。源码里写的是 Mojang 官方映射名
-（`net.minecraft.server.level.ServerPlayer` 这种），因为运行时 Fabric Loader 日志里是
-`Mappings not present!`。
+源码使用 Mojang 官方映射名，所有版本都用 `javac` 编译。1.21.10 的构建还会用 Tiny Remapper
+准备编译依赖，并将发布包映射成 Fabric 运行时用的 intermediary 名称。
 
 ## 构建
+
+### 26.x
 
 第一次构建，让脚本自己把依赖拉全（推荐）：
 
@@ -64,6 +65,14 @@ $env:MC_SERVER = 'D:\path\to\minecraft-server'
 > Fabric API 的发布 jar 是个 bundle，模块以嵌套 jar 形式放在 `META-INF/jars/` 里。
 > 首次编译前需要把它们解压到 `.fabric/processedMods/`，否则 javac 找不到
 > `net.fabricmc.fabric.api.*`（实际运行服务端时 Fabric Loader 会自动做这件事）。
+
+### 1.21.10
+
+安装 Python 3.8+ 和 JDK 21+，运行 `python3 scripts/build-1.21.10.py`。
+Windows 也可以运行 `.\scripts\build-version.ps1 -McVersion 1.21.10`。
+脚本优先使用 `JAVA_HOME` 指向的 JDK。调试版本补丁时可以加 `--keep-sources` 或 `-KeepSources`，
+源码副本和中间产物会保存在脚本输出的临时目录里。
+映射流程见[技术文档 §4](docs/TECHNICAL.md#4-构建)。
 
 ## 代码结构
 

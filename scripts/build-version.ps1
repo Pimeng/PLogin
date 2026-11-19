@@ -2,6 +2,7 @@
 #
 #   .\scripts\build-version.ps1 -McVersion 26.1
 #   .\scripts\build-version.ps1 -McVersion 26.3 -ModVersion 1.1.1
+#   .\scripts\build-version.ps1 -McVersion 1.21.10
 #
 # 依赖目录默认 .mcserver-<McVersion>（用 scripts/fetch-deps.ps1 -McVersion <ver> -Dir .mcserver-<ver> 拉取），
 # 产物：build/PLogin-<McVersion>-v<ModVersion>.jar
@@ -20,6 +21,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
+
+if ($McVersion -eq '1.21.10') {
+    $python = Get-Command python, python3 -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $python) { throw '构建 Minecraft 1.21.10 需要 Python 3' }
+    $buildArgs = @()
+    if ($PSBoundParameters.ContainsKey('ModVersion')) { $buildArgs += @('--mod-version', $ModVersion) }
+    if ($DepsDir) { $buildArgs += @('--deps-dir', $DepsDir) }
+    if ($KeepSources) { $buildArgs += '--keep-sources' }
+    & $python.Source -X utf8 (Join-Path $PSScriptRoot 'build-1.21.10.py') @buildArgs
+    if ($LASTEXITCODE -ne 0) { throw "Minecraft 1.21.10 构建失败（exit $LASTEXITCODE）" }
+    return
+}
 
 if (-not $DepsDir) { $DepsDir = Join-Path $PWD ".mcserver-$McVersion" }
 $DepsDir = [System.IO.Path]::GetFullPath($DepsDir)

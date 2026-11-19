@@ -1,6 +1,5 @@
 package com.pimeng.plogin.auth;
 
-import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -28,19 +27,6 @@ public final class TransferState {
     }
 
     private TransferState() {
-    }
-
-    public static Connection connectionOf(Object listener) {
-        if (listener == null) {
-            return null;
-        }
-        try {
-            Field field = listener.getClass().getDeclaredField("connection");
-            field.setAccessible(true);
-            return (Connection) field.get(listener);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
     }
 
     public static void store(Connection connection, byte[] payload) {

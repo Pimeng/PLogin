@@ -5,6 +5,11 @@
 
 ## [1.1.1] - 2026-11-05
 
+### 补充发布 - 2026-11-20
+
+- 新增 `PLogin-1.21.10-v1.1.1.jar`，使用 `javac` 和 Tiny Remapper 生成 Fabric 发布包。
+- 适配 Mojmap 和 intermediary 下的 transfer 重连，通过登录监听器的 Mixin accessor 读取连接。
+
 ### 变更
 
 - **玩家文案精简**：对话框与提示去掉冗余措辞和句末句号，例如登录/注册对话框改为

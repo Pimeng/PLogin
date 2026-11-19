@@ -9,6 +9,7 @@ import com.pimeng.plogin.auth.TransferState;
 import com.pimeng.plogin.auth.UserStore;
 import com.pimeng.plogin.config.Config;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.net.InetAddress;
 import net.minecraft.network.Connection;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
@@ -38,17 +39,15 @@ public abstract class LoginThreadMixin {
     )
     private ProfileResult plogin$hybridVerify(MinecraftSessionService service, String name, String digest, InetAddress address)
             throws AuthenticationUnavailableException {
-        ServerLoginPacketListenerImpl listener = plogin$outer(this);
         boolean transferRequested = false;
         byte[] transferSecret = null;
         String transferIp = "";
-        if (listener != null) {
-            boolean transferred = ((ServerLoginPacketListenerAccessor) listener).plogin$transferred();
-            UserStore users = PLogin.users();
-            Config config = PLogin.config();
-            if (transferred && users != null && config != null && config.enabled
-                    && users.hasPremiumBackup(name)) {
-                Connection connection = TransferState.connectionOf(listener);
+        UserStore users = PLogin.users();
+        Config config = PLogin.config();
+        if (users != null && config != null && config.enabled && users.hasPremiumBackup(name)) {
+            ServerLoginPacketListenerImpl listener = plogin$outer(this);
+            if (listener instanceof ServerLoginPacketListenerAccessor accessor && accessor.plogin$transferred()) {
+                Connection connection = accessor.plogin$connection();
                 transferIp = TransferState.remoteIp(connection);
                 transferSecret = TransferState.requestAndWait(connection, config.transferTokenWaitMs);
                 transferRequested = true;
@@ -59,13 +58,20 @@ public abstract class LoginThreadMixin {
 
     @Unique
     private static ServerLoginPacketListenerImpl plogin$outer(Object thread) {
+        // 登录线程持有监听器的字段在 Mojmap 与 intermediary 中名字不同。
         try {
-            Field outer = thread.getClass().getDeclaredField("this$0");
-            outer.setAccessible(true);
-            return (ServerLoginPacketListenerImpl) outer.get(thread);
+            for (Field field : thread.getClass().getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())
+                        && field.getType() == ServerLoginPacketListenerImpl.class
+                        && field.trySetAccessible()
+                        && field.get(thread) instanceof ServerLoginPacketListenerImpl listener) {
+                    return listener;
+                }
+            }
+            PLogin.LOGGER.warn("[PLogin] 登录线程没有可读取的监听器字段，transfer 凭据不可用");
         } catch (ReflectiveOperationException | RuntimeException e) {
             PLogin.LOGGER.warn("[PLogin] 无法获取登录监听器，transfer 凭据不可用", e);
-            return null;
         }
+        return null;
     }
 }

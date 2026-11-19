@@ -3,7 +3,7 @@
 > 面向开发者与高级运维：记录 1.1.0 的配置阶段对话框登录、Mixin 清单、认证状态机、皮肤注入、数据格式与实测结论。
 > 只想把模组装到服务器上的服主，请先读 [README](../README.md)。
 
-**环境基线**：Minecraft 26.1 / 26.2 / 26.3（每个版本一个 jar）· Fabric Loader 0.19.5+ · Fabric API · Java 25
+**环境基线**：Minecraft 1.21.10 / 26.1 / 26.2 / 26.3（每个版本一个 jar）· Fabric Loader 0.19.5+ · Fabric API · Java 21（1.21.10）/ 25（26.x）
 
 > 配套文案（宣传语、玩家提示、公告模板、命令说明）：[文案.md](文案.md)
 
@@ -409,7 +409,7 @@ PLogin/
 ## 4. 构建
 
 环境：Java 25（Minecraft 26.x 的最低要求），Minecraft 26.x 服务端 jar（Mojang mappings），Fabric API。
-默认构建目标是 26.2；其他版本见下方「多版本构建」。
+默认构建目标是 26.2。其他版本见下方的构建命令。
 
 ```bash
 ./build.sh        # Linux / macOS
@@ -421,7 +421,7 @@ PLogin/
 
 产物：`build/plogin-1.1.1.jar`
 
-### 多版本构建
+### 26.x 多版本构建
 
 发布用的按版本 jar 用 `scripts/build-version.ps1` 构建，产物命名为
 `PLogin-<Minecraft 版本>-v<模组版本>.jar`：
@@ -464,6 +464,18 @@ MC_SERVER=/path/to/minecraft-server ./build.sh
 因此源码直接用 `net.minecraft.server.level.ServerPlayer` 这类 Mojang 名。
 
 > 仓库不附带 Minecraft 服务端 jar（Mojang 版权产物），`versions/`、`build/` 已在 `.gitignore` 中排除。
+
+### 1.21.10 构建
+
+用 JDK 21+ 和 Python 3.8+ 运行 `python3 scripts/build-1.21.10.py`，或在 Windows 运行
+`.\scripts\build-version.ps1 -McVersion 1.21.10`。产物为 `build/PLogin-1.21.10-v1.1.1.jar`。
+
+1. 脚本合并 Mojang 官方映射和 Fabric intermediary 映射。服务端和 Fabric API 的编译副本统一映射到 Mojmap。
+2. 脚本复制源码，并在副本中把 `Identifier` 改为 `ResourceLocation`，管理员权限检查改为 `source.hasPermission(3)`。`javac --release 21` 编译副本，并将元数据的 Minecraft 版本设为 1.21.10。
+3. Tiny Remapper 将产物映射到 intermediary。它的 Mixin 扩展同时处理目标类、注入方法和 accessor 字段的注解值。
+
+transfer 重连从登录线程按字段类型找到 `ServerLoginPacketListenerImpl`，再通过它的 accessor 获取 `Connection`。
+配置阶段由 `ServerCommonPacketListenerAccessor` 提供连接。
 
 ---
 
